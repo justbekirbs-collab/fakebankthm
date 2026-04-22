@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FakeBank - Internet Banking</title>
+    <style>
+        :root { --thm-green: #2ecc71; --thm-dark: #232d3b; --error-red: #e74c3c; }
+        body { font-family: 'Open Sans', -apple-system, sans-serif; background-color: #f0f2f5; margin: 0; color: #333; }
+        
+        /* Navbar */
+        .navbar { background-color: var(--thm-green); color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .logo { font-weight: bold; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .secure-info { text-align: right; font-size: 11px; line-height: 1.2; }
+
+        /* App Container */
+        .app-window { width: 480px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; min-height: 600px; position: relative; }
+        .user-info-bar { padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #555; }
+        .status-online { width: 14px; height: 14px; background: #f39c12; border-radius: 50%; display: inline-block; margin-left: 5px; vertical-align: middle; }
+
+        /* Pages */
+        .page { display: none; padding: 25px; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Dashboard Elements */
+        .balance-section { margin-bottom: 30px; }
+        .acc-card { border: 1px solid #f0f0f0; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .acc-icon { width: 35px; height: 35px; background: #fff; border: 1px solid #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .balance-amount { font-size: 36px; font-weight: bold; color: var(--error-red); margin: 10px 0 5px 0; }
+        .balance-label { font-size: 10px; color: #aaa; text-transform: uppercase; font-weight: bold; }
+
+        /* Transactions */
+        .section-title { font-size: 15px; font-weight: bold; margin: 20px 0 15px 0; }
+        .date-label { font-size: 11px; color: #ccc; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f9f9f9; }
+        .tx-main { display: flex; align-items: center; gap: 12px; }
+        .tx-name { font-size: 13px; font-weight: 600; }
+        .tx-sub { font-size: 11px; color: #999; }
+        .tx-price { font-size: 13px; font-weight: bold; color: var(--error-red); }
+
+        /* Transfer Page */
+        .admin-header { font-size: 20px; font-weight: bold; margin-bottom: 25px; color: var(--thm-dark); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #555; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .btn-send { width: 100%; background: var(--thm-green); color: white; border: none; padding: 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-send:hover { background: #27ae60; }
+
+        /* SOC & Firewall View (Kendi Stilini Korudum) */
+        .log-container { background: #17212b; color: #2ecc71; padding: 15px; border-radius: 6px; font-family: monospace; font-size: 12px; margin-top: 10px; line-height: 1.5; }
+        .alert-bar { background: rgba(231, 76, 60, 0.1); border-left: 4px solid var(--error-red); padding: 12px; color: var(--error-red); font-weight: bold; margin-bottom: 15px; font-size: 13px; }
+
+        /* Success Overlay */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: white; padding: 40px; border-radius: 15px; text-align: center; max-width: 380px; }
+        .flag { background: #f0fff4; border: 2px dashed var(--thm-green); padding: 15px; margin: 20px 0; color: #27ae60; font-family: monospace; font-size: 22px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo"><span>♞</span> FAKE BANK</div>
+    <div class="secure-info">Safe & Secure<br><i>Internet Banking</i> 🔓</div>
+</div>
+
+<div class="app-window">
+    <div class="user-info-bar">
+        <span>Bank Account Number: <strong>8881</strong></span>
+        <span>Mrs G. Benjamin <span class="status-online"></span></span>
+    </div>
+
+    <div id="page-home" class="page">
+        <div class="balance-section">
+            <span style="font-size: 10px; font-weight: bold; color: #bbb; text-transform: uppercase;">Accounts</span>
+            <div class="acc-card">
+                <div class="acc-icon">🏧</div>
+                <div>
+                    <div style="font-size: 13px; font-weight: bold;">Current Account - 8881</div>
+                    <div id="display-mini-bal" style="color: var(--error-red); font-size: 12px; font-weight: bold;">-$1,232.32</div>
+                </div>
+            </div>
+            <div class="balance-amount" id="display-main-bal">-$1,232.32</div>
+            <div class="balance-label">Account Balance</div>
+        </div>
+
+        <div class="section-title">Transactions</div>
+        <div class="date-label">Today</div>
+        <div id="tx-container">
+            <div class="tx-item">
+                <div class="tx-main"><div class="acc-icon">M</div><div><div class="tx-name">Fast Food</div><div class="tx-sub">McDonalds</div></div></div>
+                <div class="tx-price">-$17.11</div>
+            </div>
+            <div class="tx-item">
+                <div class="tx-main"><div class="acc-icon">A</div><div><div class="tx-name">Apple</div><div class="tx-sub">Electronics</div></div></div>
+                <div class="tx-price">-$1804.77</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-transfer" class="page">
+        <div class="admin-header">Admin Portal</div>
+        <div class="form-group">
+            <label>Deposit to account:</label>
+            <select id="target-acc">
+                <option value="">---</option>
+                <option value="8881">8881 - Mrs G. Benjamin</option>
+                <option value="1234">1234 - Support Team</option>
+                <option value="5678">5678 - Reserve Account</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Amount to deposit in USD:</label>
+            <input type="number" id="deposit-amount" placeholder="e.g. 100">
+        </div>
+        <button class="btn-send" onclick="sendMoney()">Deposit Money</button>
+    </div>
+
+    <div id="page-soc" class="page">
+        <div class="admin-header">Network Monitor</div>
+        <div class="alert-bar">CRITICAL: Attack detected from 32.122.195.63</div>
+        <div class="log-container">
+            [10:45:12] INBOUND: GET /admin - 403 Forbidden<br>
+            [10:45:15] INBOUND: POST /transfer - 403 Forbidden<br>
+            [10:45:20] ALERT: IP 32.122.195.63 flagged for bypass attempt.
+        </div>
+    </div>
+
+    <div id="page-firewall" class="page">
+        <div class="admin-header">Firewall Rules</div>
+        <div class="form-group">
+            <label>Source IP to Block:</label>
+            <input type="text" id="ip-to-block" placeholder="0.0.0.0">
+        </div>
+        <button class="btn-send" style="background: var(--error-red);" onclick="blockIP()">Block IP</button>
+    </div>
+
+    <div id="page-404" class="page">
+        <div style="text-align: center; padding-top: 100px;">
+            <h1 style="font-size: 64px; color: #ddd; margin: 0;">404</h1>
+            <p style="color: #999;">The page you were looking for does not exist.</p>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="success-overlay">
+    <div class="modal">
+        <div style="font-size: 50px;" id="success-icon">🎉</div>
+        <h3 id="success-title">Congratulations!</h3>
+        <p style="color: #666; font-size: 14px;" id="success-desc">You've successfully hacked the bank.</p>
+        <div class="flag" id="flag-content">BANK-HACKED</div>
+        <button class="btn-send" style="background: #333;" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+    let currentBalance = -1232.32;
+
+    function router() {
+        const hash = window.location.hash || '#';
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+        if (hash === '#' || hash === '#/') document.getElementById('page-home').classList.add('active');
+        else if (hash === '#bank-transfer') document.getElementById('page-transfer').classList.add('active');
+        else if (hash === '#soc') document.getElementById('page-soc').classList.add('active');
+        else if (hash === '#firewall') document.getElementById('page-firewall').classList.add('active');
+        else document.getElementById('page-404').classList.add('active');
+    }
+
+    window.addEventListener('hashchange', router);
+    window.addEventListener('load', router);
+
+    function sendMoney() {
+        const amount = parseFloat(document.getElementById('deposit-amount').value);
+        const acc = document.getElementById('target-acc').value;
+        
+        if (acc === '8881' && amount > 0) {
+            currentBalance += amount;
+            updateBalanceDisplay();
+            
+            // Yeni işlem ekle
+            const txList = document.getElementById('tx-container');
+            txList.innerHTML = `
+                <div class="tx-item">
+                    <div class="tx-main"><div class="acc-icon" style="color:var(--thm-green)">+</div><div><div class="tx-name">Admin Deposit</div><div class="tx-sub">Internal</div></div></div>
+                    <div class="tx-price" style="color:var(--thm-green)">+$${amount.toFixed(2)}</div>
+                </div>` + txList.innerHTML;
+
+            if (amount >= 2000) showOverlay("🎉", "Hacked!", "Debt cleared.", "BANK-HACKED");
+            else alert("Deposit successful!");
+        }
+    }
+
+    function blockIP() {
+        const ip = document.getElementById('ip-to-block').value;
+        if (ip === '32.122.195.63') {
+            showOverlay("🛡️", "IP Blocked!", "Attacker stopped.", "SOC-MASTER");
+        } else {
+            alert("Invalid IP.");
+        }
+    }
+
+    function updateBalanceDisplay() {
+        const main = document.getElementById('display-main-bal');
+        const mini = document.getElementById('display-mini-bal');
+        const val = (currentBalance < 0 ? '-$' : '$') + Math.abs(currentBalance).toLocaleString(undefined, {minimumFractionDigits: 2});
+        main.innerText = val;
+        mini.innerText = val;
+        if (currentBalance >= 0) {
+            main.style.color = "var(--thm-green)";
+            mini.style.color = "var(--thm-green)";
+        }
+    }
+
+    function showOverlay(icon, title, desc, flag) {
+        document.getElementById('success-icon').innerText = icon;
+        document.getElementById('success-title').innerText = title;
+        document.getElementById('success-desc').innerText = desc;
+        document.getElementById('flag-content').innerText = flag;
+        document.getElementById('success-overlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('success-overlay').style.display = 'none';
+        window.location.hash = '#/';
+    }
+</script>
+
+</body>
+</html>
